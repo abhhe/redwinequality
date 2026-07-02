@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VinoPredict AI | Premium Red Wine Quality Prediction Engine</title>
+    <meta name="description" content="Predict red wine quality using a multivariate linear regression model trained on physicochemical features. Clean interface with glassmorphism and real-time visualization.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Wine themed glowing backdrop blobs -->
+    <div class="blob blob-burgundy"></div>
+    <div class="blob blob-gold"></div>
+    <div class="blob blob-crimson"></div>
+
+    <div class="container">
+        <!-- Main Header -->
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa-solid fa-wine-glass text-gold"></i>
+                <span>VinoPredict <span class="accent-gold">AI</span></span>
+            </div>
+            <div class="subtitle">Premium Red Wine Quality Valuation Engine</div>
+        </header>
+
+        <!-- CSV Row Parser Section -->
+        <section class="panel csv-parser-panel">
+            <div class="panel-header">
+                <i class="fa-solid fa-file-csv text-gold"></i>
+                <h2>Quick Parse Raw CSV Row</h2>
+            </div>
+            <div class="csv-input-wrapper">
+                <input type="text" id="csv-row-input" placeholder="Paste a comma-separated row (e.g. 7.4, 0.7, 0.0, 1.9, 0.076, 11.0, 34.0, 0.9978, 3.51, 0.56, 9.4)">
+                <button type="button" id="btn-parse-csv" class="btn-primary">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Parse & Predict
+                </button>
+            </div>
+            <p class="csv-help-text">Order: fixed acidity, volatile acidity, citric acid, residual sugar, chlorides, free SO2, total SO2, density, pH, sulphates, alcohol</p>
+        </section>
+
+        <!-- Main Layout Grid -->
+        <div class="app-grid">
+            <!-- Left Column: Inputs control center -->
+            <section class="panel control-panel">
+                <div class="panel-header">
+                    <i class="fa-solid fa-sliders text-wine"></i>
+                    <h2>Physicochemical Properties</h2>
+                    <button id="btn-reset" class="btn-icon" title="Reset to dataset average">
+                        <i class="fa-solid fa-arrow-rotate-left"></i>
+                    </button>
+                </div>
+                <p class="panel-desc">Modify the chemical measurements of the wine to run the regression model in real-time.</p>
+
+                <form id="predictor-form" onsubmit="event.preventDefault();">
+                    
+                    <!-- Section 1: Acidity & pH -->
+                    <div class="form-section">
+                        <h3 class="section-title"><i class="fa-solid fa-droplet-slash"></i> Acidity & pH</h3>
+                        
+                        <!-- Fixed Acidity -->
+                        <div class="input-group">
+                            <div class="input-header">
+                                <label for="input-fixed-acidity">Fixed Acidity <span class="unit">(g/dm³)</span></label>
+                                <input type="number" id="num-fixed-acidity" min="4.7" max="15.9" step="0.1" value="8.3">
+                            </div>
+                            <div class="slider-wrapper">
+                                <input type="range" id="input-fixed-acidity" class="slider" min="4.7" max="15.9" step="0.1" value="8.3">
+                                <span class="range-limits"><span>4.7 (Low)</span><span>15.9 (High)</span></span>
+                            </div>
+                        </div>
+
+                        <!-- Volatile Acidity -->
+                        <div class="input-group">
+                            <div class="input-header">
+                                <label for="input-volatile-acidity">Volatile Acidity <span class="unit">(g/dm³)</span></label>
+                                <input type="number" id="num-volatile-acidity" min="0.12" max="1.58" step="0.01" value="0.53">
+                            </div>
+                            <div class="slider-wrapper">
+                                <input type="range" id="input-volatile-acidity" class="slider" min="0.12" max="1.58" step="0.01" value="0.53">
+                                <span class="range-limits"><span>0.12 (Fresh)</span><span>1.58 (Vinegary)</span></span>
+                            </div>
+                        </div>
+
+                        <!-- Citric Acid -->
+                        <div class="input-group">
+                            <div class="input-header">
+                                <label for="input-citric-acid">Citric Acid <span class="unit">(g/dm³)</span></label>
+                                <input type="number" id="num-citric-acid" min="0.0" max="1.0" step="0.01" value="0.27">
+                            </div>
+                            <div class="slider-wrapper">
+                                <input type="range" id="input-citric-acid" class="slider" min="0.0" max="1.0" step="0.01" value="0.27">
+                                <span class="range-limits"><span>0.0 (Flat)</span><span>1.0 (Citrusy)</span></span>
+                            </div>
+                        </div>
+
+                        <!-- pH -->
+                        <div class="input-group">
+                            <div class="input-header">
+                                <label for="input-ph">pH <span class="unit">(Acidity Level)</span></label>
+                                <input type="number" id="num-ph" min="2.74" max="4.01" step="0.01" value="3.31">
+                            </div>
+                            <div class="slider-wrapper">
+                                <input type="range" id="input-ph" class="slider" min="2.74" max="4.01" step="0.01" value="3.31">
+                                <span class="range-limits"><span>2.74 (Highly Acidic)</span><span>4.01 (Basic)</span></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Body & Sweetness -->
+                    <div class="form-section">
+                        <h3 class="section-title"><i class="fa-solid fa-cubes"></i> Body & Sweetness</h3>
+
+                        <!-- Residual Sugar -->
+                        <div class="input-group">
+                            <div class="input-header">
+                                <label for="input-residual-sugar">Residual Sugar <span class="unit">(g/dm³)</span></label>
+                                <input type="number" id="num-residual-sugar" min="0.9" max="15.5" step="0.1" value="2.5">
+                            </div>
+                            <div class="slider-wrapper">
+                                <input type="range" id="input-residual-sugar" class="slider" min="0.9" max="15.5" step="0.1" value="2.5">
+                                <span class="range-limits"><span>0.9 (Dry)</span><span>15.5 (Sweet)</span></span>
+                            </div>
+                        </div>
+
+                        <!-- Chlorides -->
+                        <div class="input-group">
+                            <div class="input-header">
+                                <label for="input-chlorides">Chlorides <span class="unit">(g/dm³ - Salt)</span></label>
+                                <input type="number" id="num-chlorides" min="0.012" max="0.61" step="0.001" value="0.087">
+                            </div>
+                            <div class="slider-wrapper">
+                                <input type="range" id="input-chlorides" class="slider" min="0.012" max="0.61" step="0.001" value="0.087">
+                                <span class="range-limits"><span>0.012 (Low Salt)</span><span>0.61 (Salty)</span></span>
+                            </div>
+                        </div>
+
+                        <!-- Alcohol -->
+                        <div class="input-group">
+                            <div class="input-header">
+                                <label for="input-alcohol">Alcohol <span class="unit">(% vol)</span></label>
+                                <input type="number" id="num-alcohol" min="8.4" max="14.9" step="0.1" value="10.4">
+                            </div>
+                            <div class="slider-wrapper">
+                                <input type="range" id="input-alcohol" class="slider" min="8.4" max="14.9" step="0.1" value="10.4">
+                                <span class="range-limits"><span>8.4% (Light)</span><span>14.9% (Strong)</span></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Preservation & SO2 -->
+                    <div class="form-section">
+                        <h3 class="section-title"><i class="fa-solid fa-shield-halved"></i> Sulfur & Preservation</h3>
+
+                        <!-- Free Sulfur Dioxide -->
+                        <div class="input-group">
+                            <div class="input-header">
+                                <label for="input-free-so2">Free Sulfur Dioxide <span class="unit">(mg/dm³)</span></label>
+                                <input type="number" id="num-free-so2" min="1.0" max="72.0" step="1.0" value="16.0">
+                            </div>
+                            <div class="slider-wrapper">
+                                <input type="range" id="input-free-so2" class="slider" min="1.0" max="72.0" step="1.0" value="16.0">
+                                <span class="range-limits"><span>1.0 mg/dm³</span><span>72.0 mg/dm³</span></span>
+                            </div>
+                        </div>
+
+                        <!-- Total Sulfur Dioxide -->
+                        <div class="input-group">
+                            <div class="input-header">
+                                <label for="input-total-so2">Total Sulfur Dioxide <span class="unit">(mg/dm³)</span></label>
+                                <input type="number" id="num-total-so2" min="6.0" max="289.0" step="1.0" value="46.7">
+                            </div>
+                            <div class="slider-wrapper">
+                                <input type="range" id="input-total-so2" class="slider" min="6.0" max="289.0" step="1.0" value="46.7">
+                                <span class="range-limits"><span>6.0 mg/dm³</span><span>289.0 mg/dm³</span></span>
+                            </div>
+                        </div>
+
+                        <!-- Sulphates -->
+                        <div class="input-group">
+                            <div class="input-header">
+                                <label for="input-sulphates">Sulphates <span class="unit">(g/dm³)</span></label>
+                                <input type="number" id="num-sulphates" min="0.33" max="2.0" step="0.01" value="0.66">
+                            </div>
+                            <div class="slider-wrapper">
+                                <input type="range" id="input-sulphates" class="slider" min="0.33" max="2.0" step="0.01" value="0.66">
+                                <span class="range-limits"><span>0.33 (Low)</span><span>2.0 (High)</span></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 4: Gravity -->
+                    <div class="form-section">
+                        <h3 class="section-title"><i class="fa-solid fa-weight-hanging"></i> Density</h3>
+
+                        <!-- Density -->
+                        <div class="input-group">
+                            <div class="input-header">
+                                <label for="input-density">Density <span class="unit">(g/cm³)</span></label>
+                                <input type="number" id="num-density" min="0.9900" max="1.0037" step="0.0001" value="0.9967">
+                            </div>
+                            <div class="slider-wrapper">
+                                <input type="range" id="input-density" class="slider" min="0.9900" max="1.0037" step="0.0001" value="0.9967">
+                                <span class="range-limits"><span>0.9900 (Thin)</span><span>1.0037 (Thick)</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Right Column: Outputs and Dashboards -->
+            <div class="display-column">
+                
+                <!-- Main Valuation / Prediction Panel -->
+                <section class="panel result-panel">
+                    <div class="prediction-container">
+                        <h3>Estimated Wine Quality</h3>
+                        
+                        <!-- SVG Ring Gauge -->
+                        <div class="gauge-wrapper">
+                            <svg class="gauge-svg" viewBox="0 0 120 120">
+                                <circle class="gauge-track" cx="60" cy="60" r="50"></circle>
+                                <circle class="gauge-fill" id="gauge-fill-circle" cx="60" cy="60" r="50"></circle>
+                            </svg>
+                            <div class="gauge-center">
+                                <span id="quality-value" class="quality-value">5.64</span>
+                                <span class="quality-max">/ 10</span>
+                            </div>
+                        </div>
+
+                        <!-- Quality Tier Badge -->
+                        <div class="badge-container">
+                            <span id="quality-tier" class="badge badge-average">Standard Table Wine</span>
+                        </div>
+                    </div>
+
+                    <!-- Feature Contribution Breakdown -->
+                    <div class="breakdown-container">
+                        <h4>Impact Breakdown of Physicochemical Features</h4>
+                        <p class="breakdown-desc">Shows how each property affects the quality score relative to the baseline.</p>
+                        
+                        <div class="breakdown-bars">
+                            <!-- Intercept -->
+                            <div class="breakdown-item">
+                                <div class="breakdown-label">Baseline (Intercept)</div>
+                                <div class="breakdown-bar-bg">
+                                    <div class="breakdown-bar positive" id="bar-intercept" style="width: 100%"></div>
+                                </div>
+                                <div class="breakdown-val" id="val-intercept">+25.61</div>
+                            </div>
+                            <!-- Alcohol -->
+                            <div class="breakdown-item">
+                                <div class="breakdown-label">Alcohol</div>
+                                <div class="breakdown-bar-bg">
+                                    <div class="breakdown-bar positive" id="bar-alcohol"></div>
+                                </div>
+                                <div class="breakdown-val" id="val-alcohol">0.00</div>
+                            </div>
+                            <!-- Volatile Acidity -->
+                            <div class="breakdown-item">
+                                <div class="breakdown-label">Volatile Acidity</div>
+                                <div class="breakdown-bar-bg">
+                                    <div class="breakdown-bar negative" id="bar-volatile-acidity"></div>
+                                </div>
+                                <div class="breakdown-val" id="val-volatile-acidity">0.00</div>
+                            </div>
+                            <!-- Sulphates -->
+                            <div class="breakdown-item">
+                                <div class="breakdown-label">Sulphates</div>
+                                <div class="breakdown-bar-bg">
+                                    <div class="breakdown-bar positive" id="bar-sulphates"></div>
+                                </div>
+                                <div class="breakdown-val" id="val-sulphates">0.00</div>
+                            </div>
+                            <!-- Chlorides -->
+                            <div class="breakdown-item">
+                                <div class="breakdown-label">Chlorides</div>
+                                <div class="breakdown-bar-bg">
+                                    <div class="breakdown-bar negative" id="bar-chlorides"></div>
+                                </div>
+                                <div class="breakdown-val" id="val-chlorides">0.00</div>
+                            </div>
+                            <!-- Density -->
+                            <div class="breakdown-item">
+                                <div class="breakdown-label">Density</div>
+                                <div class="breakdown-bar-bg">
+                                    <div class="breakdown-bar negative" id="bar-density"></div>
+                                </div>
+                                <div class="breakdown-val" id="val-density">0.00</div>
+                            </div>
+                            <!-- Other Features Combined -->
+                            <div class="breakdown-item">
+                                <div class="breakdown-label">Others (pH, Acids, SO2)</div>
+                                <div class="breakdown-bar-bg">
+                                    <div class="breakdown-bar positive" id="bar-others"></div>
+                                </div>
+                                <div class="breakdown-val" id="val-others">0.00</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Wine Profiles / Presets Panel -->
+                <section class="panel presets-panel">
+                    <div class="panel-header">
+                        <i class="fa-solid fa-wine-bottle text-gold"></i>
+                        <h2>Red Wine Style Presets</h2>
+                    </div>
+                    <p class="panel-desc">Quickly apply characteristic red wine profiles to see how their chemical signatures map to quality ratings.</p>
+                    
+                    <div class="presets-grid">
+                        <button type="button" class="preset-btn" id="preset-reserve">
+                            <span class="preset-name">Grand Reserve</span>
+                            <span class="preset-desc">High alcohol, high sulphates, low volatile acidity</span>
+                        </button>
+                        <button type="button" class="preset-btn active" id="preset-average">
+                            <span class="preset-name">Average House Red</span>
+                            <span class="preset-desc">Dataset average parameters</span>
+                        </button>
+                        <button type="button" class="preset-btn" id="preset-acrid">
+                            <span class="preset-name">Oxidized / Acrid</span>
+                            <span class="preset-desc">Vinegary, high volatile acidity, low alcohol</span>
+                        </button>
+                        <button type="button" class="preset-btn" id="preset-dessert">
+                            <span class="preset-name">Sweet Dessert Red</span>
+                            <span class="preset-desc">High residual sugar, balanced acidity</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Model Stats Dashboard -->
+                <section class="panel stats-panel">
+                    <div class="panel-header">
+                        <i class="fa-solid fa-chart-line text-gold"></i>
+                        <h2>AI Model Performance Metrics</h2>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-label">Model Fit Accuracy (R²)</span>
+                            <span class="stat-value" id="metric-r2">36.90%</span>
+                            <div class="stat-progress">
+                                <div class="stat-progress-bar" id="bar-metric-r2" style="width: 36.90%"></div>
+                            </div>
+                            <span class="stat-desc">Explained quality variance</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">Mean Absolute Error (MAE)</span>
+                            <span class="stat-value" id="metric-mae">0.4988</span>
+                            <span class="stat-desc">Avg quality point deviation</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">Root Mean Sq. Error (RMSE)</span>
+                            <span class="stat-value" id="metric-rmse">0.6114</span>
+                            <span class="stat-desc">Standard deviation of residuals</span>
+                        </div>
+                    </div>
+
+                    <div class="model-meta">
+                        <span><i class="fa-solid fa-database"></i> Trained on 1,599 instances</span>
+                        <span><i class="fa-solid fa-code-branch"></i> Multivariate OLS Regression</span>
+                        <span><i class="fa-solid fa-filter"></i> Dynamic Imputation Enabled</span>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Developed with <i class="fa-solid fa-heart text-gold"></i> and pair programmed with Antigravity. Model coefficients generated in Python on dirty source data.</p>
+        </footer>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="app.js"></script>
+</body>
+</html>
